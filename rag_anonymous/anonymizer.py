@@ -7,6 +7,9 @@ from rag_anonymous.config import DEFAULT_ANONYMIZER_ENTITIES, Settings
 
 DEFAULT_ENTITIES = DEFAULT_ANONYMIZER_ENTITIES
 
+# spaCy misses names wrapped in Markdown emphasis, e.g. **Mr B. Hussain**
+_MARKDOWN_EMPHASIS = {ord(ch): None for ch in "*_`"}
+
 
 class Anonymizer:
     def __init__(self, entities: list[str] | None = None) -> None:
@@ -25,6 +28,13 @@ class Anonymizer:
             operators={"DEFAULT": OperatorConfig("replace")},
         )
         return anonymized.text
+
+    def anonymize_answer(self, text: object) -> str:
+        return self.anonymize(strip_markdown_emphasis(_ensure_str(text)))
+
+
+def strip_markdown_emphasis(text: str) -> str:
+    return text.translate(_MARKDOWN_EMPHASIS)
 
 
 def _create_analyzer_engine() -> AnalyzerEngine:

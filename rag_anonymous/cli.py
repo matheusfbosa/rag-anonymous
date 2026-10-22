@@ -48,7 +48,9 @@ def cmd_query() -> None:
     anonymize_sec = 0.0
     if strategy == "ondemand":
         started = time.perf_counter()
-        result["response"] = Anonymizer().anonymize(_response_text(result["response"]))
+        result["response"] = Anonymizer().anonymize_answer(
+            _response_text(result["response"])
+        )
         anonymize_sec = time.perf_counter() - started
 
     logger.info(

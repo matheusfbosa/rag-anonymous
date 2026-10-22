@@ -117,7 +117,7 @@ The CLI takes no flags — all knobs come from environment variables (typically 
 ### Ingest corpus
 
 - **Offline:** Anonymizes the corpus before indexing (PII replaced by tags in stored chunks).
-- **On-Demand:** Indexes the corpus as-is (raw text); anonymization is applied to the LLM answer at query time.
+- **On-Demand:** Indexes the corpus as-is (raw text); anonymization is applied to the LLM answer at query time. Markdown emphasis (`*`, `_`, `` ` ``) is stripped first, because the NER misses names wrapped in it (e.g. `**Mr B. Hussain**`).
 
 Reads `RAG_ANON_ANONYMIZER_STRATEGY` and `RAG_ANON_CORPUS_DATASET` from env (or via Makefile variables `STRATEGY` / `DATASET`):
 
@@ -136,7 +136,7 @@ rag-anon ingest
 
 ### Query
 
-Reads `RAG_ANON_ANONYMIZER_STRATEGY`, `RAG_ANON_RETRIEVAL_K_DOCS`, and `RAG_ANON_QUERY_QUESTION` from env. Use the same strategy as at ingest time so the correct index is queried. For `ondemand`, the generated answer is anonymized before being returned.
+Reads `RAG_ANON_ANONYMIZER_STRATEGY`, `RAG_ANON_RETRIEVAL_K_DOCS`, and `RAG_ANON_QUERY_QUESTION` from env. Use the same strategy as at ingest time so the correct index is queried. For `ondemand`, the generated answer is anonymized (Markdown emphasis stripped first) before being returned.
 
 ```sh
 RAG_ANON_QUERY_QUESTION="What did the applicant complain about in case no. 13146/02?" make query

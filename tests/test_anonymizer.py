@@ -1,7 +1,9 @@
 from rag_anonymous.anonymizer import (
     DEFAULT_ENTITIES,
+    Anonymizer,
     _ensure_str,
     _entities_from_env,
+    strip_markdown_emphasis,
 )
 
 
@@ -45,3 +47,30 @@ class TestEntitiesFromEnv:
     def test_single_entity(self, monkeypatch):
         monkeypatch.setenv("RAG_ANON_ANONYMIZER_ENTITIES", "PERSON")
         assert _entities_from_env() == ["PERSON"]
+
+
+class TestStripMarkdownEmphasis:
+    def test_bold_removed(self):
+        assert strip_markdown_emphasis("by **Mr B. Hussain**, a lawyer") == (
+            "by Mr B. Hussain, a lawyer"
+        )
+
+    def test_italic_and_code_removed(self):
+        assert (
+            strip_markdown_emphasis("*Ms Kruse* and `__Mr X__`") == "Ms Kruse and Mr X"
+        )
+
+    def test_placeholder_kept(self):
+        assert strip_markdown_emphasis("**<PERSON>**") == "<PERSON>"
+
+
+class TestAnonymizeAnswer:
+    def test_strips_markdown_before_anonymizing(self, monkeypatch):
+        seen: list[str] = []
+        anonymizer = object.__new__(Anonymizer)
+        monkeypatch.setattr(
+            anonymizer, "anonymize", lambda text: seen.append(text) or text
+        )
+
+        assert anonymizer.anonymize_answer("**Mr X**") == "Mr X"
+        assert seen == ["Mr X"]
